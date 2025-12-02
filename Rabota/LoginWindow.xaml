@@ -1,0 +1,113 @@
+﻿<Window x:Class="Rabota.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Кіру"
+        FontFamily="Segoe UI"
+        FontSize="14"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        WindowStyle="SingleBorderWindow">
+
+	<Window.Background>
+		<LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+			<GradientStop Color="#EBF2FA" Offset="0.1"/>
+			<GradientStop Color="#C5D8E7" Offset="0.7"/>
+			<GradientStop Color="#91BAD6" Offset="1"/>
+		</LinearGradientBrush>
+	</Window.Background>
+
+	<Grid Margin="15">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="*"/>
+			<RowDefinition Height="Auto"/>
+		</Grid.RowDefinitions>
+
+		<TextBlock Text="Кіру режимі:" FontWeight="Bold"
+                   FontSize="17"
+                   Foreground="#185C77"
+                   Grid.Row="0"
+                   Margin="0,0,0,8"/>
+
+		<StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,12" HorizontalAlignment="Left">
+			<Button x:Name="BtnAsAdmin" Content="Админ ретінде" Width="150" Margin="0,0,12,0" Click="BtnAsAdmin_Click"
+                    Padding="8,6"
+                    Background="#DDF5FF"
+                    BorderBrush="#4E9CB5"
+                    BorderThickness="1"
+                    FontWeight="SemiBold"
+                    Foreground="#185C77"/>
+
+			<Button x:Name="BtnAsUser" Content="Қолданушы ретінде" Width="170" Click="BtnAsUser_Click"
+                    Padding="8,6"
+                    Background="#F0F6FB"
+                    BorderBrush="#4E9CB5"
+                    BorderThickness="1"
+                    FontWeight="SemiBold"
+                    Foreground="#185C77"/>
+		</StackPanel>
+
+		<Grid Grid.Row="2" Margin="0,0,0,8">
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto"/>
+				<RowDefinition Height="Auto"/>
+				<RowDefinition Height="Auto"/>
+				<RowDefinition Height="Auto"/>
+			</Grid.RowDefinitions>
+
+			<TextBlock Text="Пайдаланушы аты:"
+                       Foreground="#374151"
+                       FontWeight="SemiBold"
+                       Grid.Row="0"/>
+
+			<TextBox x:Name="TbUsername" Height="28" Margin="0,4,0,12"
+                     Background="#FBFCFD"
+                     BorderBrush="#9DBDD1"
+                     BorderThickness="1"
+                     Padding="7,0"
+                     FontSize="14"
+                     Grid.Row="1"/>
+
+			<TextBlock x:Name="TbPasswordLabel" Text="Құпия сөз:"
+                       Foreground="#374151"
+                       FontWeight="SemiBold"
+                       Grid.Row="2"/>
+
+			<PasswordBox x:Name="PbPassword" Height="28" Margin="0,4,0,8"
+                         Background="#FBFCFD"
+                         BorderBrush="#9DBDD1"
+                         BorderThickness="1"
+                         Padding="7,0"
+                         FontSize="14"
+                         Grid.Row="3"/>
+		</Grid>
+
+		<TextBlock x:Name="TxtHelp" Grid.Row="3" TextWrapping="Wrap"
+                   Foreground="#5C757C"
+                   FontSize="13"
+                   Margin="0,4,0,12"/>
+
+		<StackPanel Orientation="Horizontal" Grid.Row="5" HorizontalAlignment="Right" Margin="0,10,0,0">
+			<Button x:Name="BtnLogin" Content="Кіру" Width="110" Margin="0,0,12,0" Click="BtnLogin_Click"
+                    Background="#41A6C6"
+                    Foreground="White"
+                    BorderBrush="#2A7A9C"
+                    BorderThickness="1"
+                    FontWeight="Bold"
+                    Padding="8,6"
+                    Cursor="Hand"/>
+
+			<Button x:Name="BtnCancel" Content="Болдырмау" Width="110" Click="BtnCancel_Click"
+                    Background="White"
+                    Foreground="#185C77"
+                    BorderBrush="#8DB4C0"
+                    BorderThickness="1"
+                    FontWeight="Bold"
+                    Padding="8,6"
+                    Cursor="Hand"/>
+		</StackPanel>
+	</Grid>
+</Window>

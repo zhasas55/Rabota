@@ -1,0 +1,488 @@
+﻿<Window x:Class="Rabota.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Музыкалық дерекқор"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        WindowStyle="SingleBorderWindow"
+        FontFamily="Segoe UI"
+        FontSize="14">
+    <Window.Resources>
+        <!-- Brushes -->
+        <SolidColorBrush x:Key="ApplyBrush" Color="#38BDF8"/>
+        <!-- ашық көк -->
+        <SolidColorBrush x:Key="ClearBrush" Color="#8B5CF6"/>
+        <!-- күлгін -->
+        <SolidColorBrush x:Key="HeaderGrayBrush" Color="#6B7280"/>
+        <!-- кесте атаулары сұр -->
+
+        <!-- Apply (Қолдану) button style -->
+        <Style x:Key="ApplyButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource ApplyBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <!-- Clear (Тазалау) button style -->
+        <Style x:Key="ClearButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource ClearBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <!-- GridView column header style (make headers gray) -->
+        <Style TargetType="GridViewColumnHeader">
+            <Setter Property="Foreground" Value="{StaticResource HeaderGrayBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- Optional small style for header TextBlocks used inside headers -->
+        <Style x:Key="HeaderTextBlockStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource HeaderGrayBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ІЗДЕУ -->
+        <TextBox x:Name="SearchBox" Width="450" Height="40" FontSize="16" Margin="0,0,0,15"
+                 TextChanged="SearchBox_TextChanged" Padding="10" VerticalContentAlignment="Center"/>
+
+        <TabControl Grid.Row="1">
+            <!-- ӘНДЕР -->
+            <TabItem Header="Әндер" FontSize="18" FontWeight="SemiBold">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <!-- сорт контролы үшін -->
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Басқару панелі: Қосу / Өзгерту / Жою -->
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Button x:Name="SongsAddButton" Content="Жаңа ән қосу" HorizontalAlignment="Left" Margin="0,0,8,0" Padding="18,10"
+                                FontSize="16" Background="#27ae60" Foreground="White" Click="AddSong_Click"/>
+                        <Button x:Name="SongsEditButton" Content="Өзгерту" HorizontalAlignment="Left" Margin="0,0,8,0" Padding="12,10"
+                                FontSize="16" Background="#f39c12" Foreground="White" Click="EditSong_Click" ToolTip="Таңдалған әнді өзгерту"/>
+                        <Button x:Name="SongsDeleteButton" Content="Жою" HorizontalAlignment="Left" Padding="12,10"
+                                FontSize="16" Background="#c0392b" Foreground="White" Click="DeleteSong_Click" ToolTip="Таңдалған әнді жою"/>
+                    </StackPanel>
+
+                    <!-- СОРТ: Songs (кнопкалар арқылы) -->
+                    <StackPanel Orientation="Horizontal" Margin="6" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <TextBlock Text="Сұрыптау:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="SongsSortCombo" Width="230" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <ComboBoxItem Tag="Tyndalymdar_sany">Тыңдалымдар саны</ComboBoxItem>
+                            <ComboBoxItem Tag="Duration">Ұзақтығы</ComboBoxItem>
+                            <ComboBoxItem Tag="Title">Ән атауы (А-Я)</ComboBoxItem>
+                        </ComboBox>
+                        <ToggleButton x:Name="SongsSortDirToggle" Width="38" Height="28" Margin="0,0,8,0"
+                                      Checked="SortDirToggle_Checked" Unchecked="SortDirToggle_Unchecked" ToolTip="ASC / DESC">↑</ToggleButton>
+                        <Button Style="{StaticResource ApplyButtonStyle}" Content="Қолдану" Click="SongsApplySort_Click" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource ClearButtonStyle}" Content="Тазалау" Click="SongsClearSort_Click"/>
+                    </StackPanel>
+
+                    <!-- ItemsSource байлау vm.SongsView-ге (View арқылы сұрыптау/сүзу қолданылады) -->
+                    <ListView x:Name="SongsList" Grid.Row="2" ItemsSource="{Binding SongsView}" AlternationCount="2" Margin="0,10,0,0"
+                              MouseDoubleClick="EditSong_Click">
+                        <ListView.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Өзгерту" Click="EditSong_Click"/>
+                                <MenuItem Header="Жою" Click="DeleteSong_Click"/>
+                            </ContextMenu>
+                        </ListView.ContextMenu>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Width="280">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Атауы" Tag="Title" Click="SongSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Title"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="200">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Орындаушы" Style="{StaticResource HeaderTextBlockStyle}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Artist.Name"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="220">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Альбом" Style="{StaticResource HeaderTextBlockStyle}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Album.Title"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="120">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Жанр" Style="{StaticResource HeaderTextBlockStyle}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="genre"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="180">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Продюсер" Style="{StaticResource HeaderTextBlockStyle}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Produced"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="100">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Ұзақтығы" Tag="Duration" Click="SongSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Duration" StringFormat="{}{0:mm\:ss}"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="140">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Тыңдалымдар" Tag="Tyndalymdar_sany" Click="SongSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Tyndalymdar_sany" StringFormat="N0"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Grid>
+            </TabItem>
+
+            <!-- ОРЫНДАУШЫЛАР -->
+            <TabItem Header="Орындаушылар" FontSize="18" FontWeight="SemiBold">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <!-- сорт контролы -->
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Button x:Name="ArtistsAddButton" Content="Жаңа орындаушы қосу" HorizontalAlignment="Left" Margin="0,0,8,0" Padding="18,10"
+                                FontSize="16" Background="#27ae60" Foreground="White" Click="AddArtist_Click"/>
+                        <Button x:Name="ArtistsEditButton" Content="Өзгерту" HorizontalAlignment="Left" Margin="0,0,8,0" Padding="12,10"
+                                FontSize="16" Background="#f39c12" Foreground="White" Click="EditArtist_Click" ToolTip="Таңдалған орындаушыны өзгерту"/>
+                        <Button x:Name="ArtistsDeleteButton" Content="Жою" HorizontalAlignment="Left" Padding="12,10"
+                                FontSize="16" Background="#c0392b" Foreground="White" Click="DeleteArtist_Click" ToolTip="Таңдалған орындаушыны жою"/>
+                    </StackPanel>
+
+                    <!-- СОРТ: Artists -->
+                    <StackPanel Orientation="Horizontal" Margin="6" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <TextBlock Text="Сұрыптау:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="ArtistsSortCombo" Width="360" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <ComboBoxItem Tag="Name">Аты (А-Я)</ComboBoxItem>
+                            <ComboBoxItem Tag="BirthDate">Туған күні</ComboBoxItem>
+                            <ComboBoxItem Tag="Debuted">Дебюты</ComboBoxItem>
+                            <ComboBoxItem Tag="Followers">Жазылушылар саны</ComboBoxItem>
+                            <ComboBoxItem Tag="Songy_aida_tyndagandar_sany">Соңғы айда тындағандар саны</ComboBoxItem>
+                        </ComboBox>
+                        <ToggleButton x:Name="ArtistsSortDirToggle" Width="38" Height="28" Margin="0,0,8,0"
+                                      Checked="SortDirToggle_Checked" Unchecked="SortDirToggle_Unchecked">↑</ToggleButton>
+                        <Button Style="{StaticResource ApplyButtonStyle}" Content="Қолдану" Click="ArtistsApplySort_Click" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource ClearButtonStyle}" Content="Тазалау" Click="ArtistsClearSort_Click"/>
+                    </StackPanel>
+
+                    <ListView x:Name="ArtistsList" Grid.Row="2" ItemsSource="{Binding ArtistsView}" Margin="0,10,0,0"
+                              MouseDoubleClick="EditArtist_Click">
+                        <ListView.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Өзгерту" Click="EditArtist_Click"/>
+                                <MenuItem Header="Жою" Click="DeleteArtist_Click"/>
+                            </ContextMenu>
+                        </ListView.ContextMenu>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Width="220">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Аты" Tag="Name" Click="ArtistSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Name"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="140">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Елі" Style="{StaticResource HeaderTextBlockStyle}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Country"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="130">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Туған күні" Tag="BirthDate" Click="ArtistSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="BirthDate" StringFormat="dd.MM.yyyy"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="90">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Дебюты" Tag="Debuted" Click="ArtistSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Debuted"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="140">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Жазылушылар саны" Tag="Followers" Click="ArtistSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Followers" StringFormat="N0"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="190">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Соңғы айда тындағандар саны" Tag="Songy_aida_tyndagandar_sany" Click="ArtistSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Songy_aida_tyndagandar_sany" StringFormat="N0"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Grid>
+            </TabItem>
+
+            <!-- АЛЬБОМДАР -->
+            <TabItem Header="Альбомдар" FontSize="18" FontWeight="SemiBold">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <!-- сорт контролы -->
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Button x:Name="AlbumsAddButton" Content="Жаңа альбом қосу" HorizontalAlignment="Left" Margin="0,0,8,0" Padding="18,10"
+                                FontSize="16" Background="#27ae60" Foreground="White" Click="AddAlbum_Click"/>
+                        <Button x:Name="AlbumsEditButton" Content="Өзгерту" HorizontalAlignment="Left" Margin="0,0,8,0" Padding="12,10"
+                                FontSize="16" Background="#f39c12" Foreground="White" Click="EditAlbum_Click" ToolTip="Таңдалған альбомды өзгерту"/>
+                        <Button x:Name="AlbumsDeleteButton" Content="Жою" HorizontalAlignment="Left" Padding="12,10"
+                                FontSize="16" Background="#c0392b" Foreground="White" Click="DeleteAlbum_Click" ToolTip="Таңдалған альбомды жою"/>
+                    </StackPanel>
+
+                    <!-- СОРТ: Albums -->
+                    <StackPanel Orientation="Horizontal" Margin="6" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <TextBlock Text="Сұрыптау:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="AlbumsSortCombo" Width="340" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <ComboBoxItem Tag="Title">Атауы (А-Я)</ComboBoxItem>
+                            <ComboBoxItem Tag="Released">Шыққан күні</ComboBoxItem>
+                            <ComboBoxItem Tag="totalTracks">Тректер саны</ComboBoxItem>
+                            <ComboBoxItem Tag="Pikirler_sany">Пікірлер саны</ComboBoxItem>
+                        </ComboBox>
+                        <ToggleButton x:Name="AlbumsSortDirToggle" Width="38" Height="28" Margin="0,0,8,0"
+                                      Checked="SortDirToggle_Checked" Unchecked="SortDirToggle_Unchecked">↑</ToggleButton>
+                        <Button Style="{StaticResource ApplyButtonStyle}" Content="Қолдану" Click="AlbumsApplySort_Click" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource ClearButtonStyle}" Content="Тазалау" Click="AlbumsClearSort_Click"/>
+                    </StackPanel>
+
+                    <ListView x:Name="AlbumsList" Grid.Row="2" ItemsSource="{Binding AlbumsView}" Margin="0,10,0,0"
+                              MouseDoubleClick="EditAlbum_Click">
+                        <ListView.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Өзгерту" Click="EditAlbum_Click"/>
+                                <MenuItem Header="Жою" Click="DeleteAlbum_Click"/>
+                            </ContextMenu>
+                        </ListView.ContextMenu>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Width="280">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Атауы" Tag="Title" Click="AlbumSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Title"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="200">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Орындаушы" Style="{StaticResource HeaderTextBlockStyle}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Artist.Name"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="130">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Шыққан күні" Tag="Released" Click="AlbumSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Released" StringFormat="dd.MM.yyyy"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="110">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Тректер саны" Tag="totalTracks" Click="AlbumSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="totalTracks"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="150">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Лейбл" Style="{StaticResource HeaderTextBlockStyle}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Label"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="130">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Пікірлер саны" Tag="Pikirler_sany" Click="AlbumSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Pikirler_sany" StringFormat="N0"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Grid>
+            </TabItem>
+
+            <!-- ҚОЛДАНУШЫЛАР -->
+            <TabItem Header="Қолданушылар" FontSize="18" FontWeight="SemiBold">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <!-- сорт контролы -->
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Button x:Name="UsersAddButton" Content="Жаңа қолданушы қосу" HorizontalAlignment="Left" Margin="0,0,8,0" Padding="18,10"
+                                FontSize="16" Background="#27ae60" Foreground="White" Click="AddUser_Click"/>
+                        <Button x:Name="UsersEditButton" Content="Өзгерту" HorizontalAlignment="Left" Margin="0,0,8,0" Padding="12,10"
+                                FontSize="16" Background="#f39c12" Foreground="White" Click="EditUser_Click" ToolTip="Таңдалған қолданушыны өзгерту"/>
+                        <Button x:Name="UsersDeleteButton" Content="Жою" HorizontalAlignment="Left" Padding="12,10"
+                                FontSize="16" Background="#c0392b" Foreground="White" Click="DeleteUser_Click" ToolTip="Таңдалған қолданушыны жою"/>
+                    </StackPanel>
+
+                    <!-- СОРТ: Users -->
+                    <StackPanel Orientation="Horizontal" Margin="6" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <TextBlock Text="Сұрыптау:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="UsersSortCombo" Width="240" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <ComboBoxItem Tag="Name">Аты (А-Я)</ComboBoxItem>
+                        </ComboBox>
+                        <ToggleButton x:Name="UsersSortDirToggle" Width="38" Height="28" Margin="0,0,8,0"
+                                      Checked="SortDirToggle_Checked" Unchecked="SortDirToggle_Unchecked">↑</ToggleButton>
+                        <Button Style="{StaticResource ApplyButtonStyle}" Content="Қолдану" Click="UsersApplySort_Click" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource ClearButtonStyle}" Content="Тазалау" Click="UsersClearSort_Click"/>
+                    </StackPanel>
+
+                    <ListView x:Name="UsersList" Grid.Row="2" ItemsSource="{Binding UsersView}" Margin="0,10,0,0"
+                              MouseDoubleClick="EditUser_Click">
+                        <ListView.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Өзгерту" Click="EditUser_Click"/>
+                                <MenuItem Header="Жою" Click="DeleteUser_Click"/>
+                            </ContextMenu>
+                        </ListView.ContextMenu>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Width="180">
+                                    <GridViewColumn.Header>
+                                        <Button Content="Аты" Tag="Name" Click="UserSort_Click" Padding="0" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource HeaderGrayBrush}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Name"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="130">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Елі" Style="{StaticResource HeaderTextBlockStyle}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Country"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="300">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Сүйікті әні" Style="{StaticResource HeaderTextBlockStyle}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="Song.DisplayName"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="150">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Сүйікті жанры" Style="{StaticResource HeaderTextBlockStyle}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="favoriteGenre"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+
+                                <GridViewColumn Width="130">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Жазылу түрі" Style="{StaticResource HeaderTextBlockStyle}"/>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.DisplayMemberBinding>
+                                        <Binding Path="SubscriptionType"/>
+                                    </GridViewColumn.DisplayMemberBinding>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
