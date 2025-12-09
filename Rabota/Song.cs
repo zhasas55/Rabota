@@ -70,11 +70,10 @@ namespace Rabota
                 if (_title == value) return;
                 _title = value;
                 OnPropertyChanged(nameof(Title));
-                OnPropertyChanged(nameof(DisplayName)); // обновляем отображаемое имя
+                OnPropertyChanged(nameof(DisplayName));
             }
         }
 
-        // Продюсер. В базе хранится как строка, но для отображения можно преобразовать в год
         [StringLength(50)]
         public string Produced
         {
@@ -113,7 +112,6 @@ namespace Rabota
             }
         }
 
-        // Колонка базы данных с другим именем
         [Column("Tyndalymdar sany")]
         public long? Tyndalymdar_sany
         {
@@ -126,7 +124,17 @@ namespace Rabota
             }
         }
 
-        // Навигационные свойства
+        [NotMapped]
+        public int? ProducedYear
+        {
+            get
+            {
+                if (int.TryParse(Produced, out int year))
+                    return year;
+                return null;
+            }
+        }
+
         public virtual Album Album
         {
             get => _album;
@@ -135,7 +143,7 @@ namespace Rabota
                 if (_album == value) return;
                 _album = value;
                 OnPropertyChanged(nameof(Album));
-                OnPropertyChanged(nameof(DisplayName)); // album change can affect display if needed
+                OnPropertyChanged(nameof(DisplayName));
             }
         }
 
@@ -145,24 +153,21 @@ namespace Rabota
             set
             {
                 if (_artist == value) return;
-                // unsubscribe from previous artist PropertyChanged if needed (optional)
                 if (_artist is INotifyPropertyChanged oldNotify)
                     oldNotify.PropertyChanged -= Artist_PropertyChanged;
 
                 _artist = value;
 
-                // subscribe to new artist PropertyChanged so DisplayName updates when artist.Name changes
                 if (_artist is INotifyPropertyChanged newNotify)
                     newNotify.PropertyChanged += Artist_PropertyChanged;
 
                 OnPropertyChanged(nameof(Artist));
-                OnPropertyChanged(nameof(DisplayName)); // обновляем отображаемое имя
+                OnPropertyChanged(nameof(DisplayName));
             }
         }
 
         private void Artist_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            // если у артиста меняется имя — обновляем DisplayName
             if (e.PropertyName == nameof(Artist.Name) || string.IsNullOrEmpty(e.PropertyName))
                 OnPropertyChanged(nameof(DisplayName));
         }
@@ -179,19 +184,6 @@ namespace Rabota
             }
         }
 
-        // Удобное свойство только для отображения — не сохраняется в базу
-        [NotMapped]
-        public int? ProducedYear
-        {
-            get
-            {
-                if (int.TryParse(Produced, out int year))
-                    return year;
-                return null;
-            }
-        }
-
-        // Новое свойство для отображения "Орындаушы — Атауы"
         [NotMapped]
         public string DisplayName
         {
@@ -204,12 +196,8 @@ namespace Rabota
             }
         }
 
-        public override string ToString()
-        {
-            return DisplayName;
-        }
+        public override string ToString() => DisplayName;
 
-        // INotifyPropertyChanged
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged(string propertyName) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

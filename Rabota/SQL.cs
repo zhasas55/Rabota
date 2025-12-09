@@ -32,11 +32,8 @@ namespace Rabota
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
-            // Уберём правило множественного имени таблиц (оно у вас уже отключено),
-            // но явно сопоставим сущности с реальными именами таблиц в БД.
             modelBuilder.Conventions.Remove<PluralizingTableNameConvention>();
 
-            // Явные соответствия сущностей -> таблицам (схема dbo)
             modelBuilder.Entity<Song>().ToTable("Songs", "dbo");
             modelBuilder.Entity<Album>().ToTable("Albums", "dbo");
             modelBuilder.Entity<Artist>().ToTable("Artists", "dbo");

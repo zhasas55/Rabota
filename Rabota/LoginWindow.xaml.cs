@@ -5,19 +5,15 @@ namespace Rabota
 {
     public partial class LoginWindow : Window
     {
-        // After successful login these are set for MainWindow
         public bool IsAdmin { get; private set; }
         public string Username { get; private set; }
 
-        // Mode selected by the two buttons: true = admin mode selected, false = user mode selected.
         private bool _adminModeSelected = false;
 
         public LoginWindow()
         {
             InitializeComponent();
-            // default to user mode
             SelectUserMode();
-            // small visual nicety
             BtnAsUser.Background = Brushes.LightGray;
             BtnAsAdmin.Background = Brushes.White;
         }
@@ -44,7 +40,7 @@ namespace Rabota
             PbPassword.IsEnabled = true;
             PbPassword.Visibility = Visibility.Visible;
             TbPasswordLabel.Visibility = Visibility.Visible;
-            TxtHelp.Text = "Админ режимі таңдалды. Құпия сөз енгізу қажет (демо: admin/admin123).";
+            TxtHelp.Text = "Админ режимі таңдалды. Кіру үшін енгізіңіз: admin/admin123.";
         }
 
         private void SelectUserMode()
@@ -52,12 +48,11 @@ namespace Rabota
             _adminModeSelected = false;
             BtnAsAdmin.IsEnabled = true;
             BtnAsUser.IsEnabled = true;
-            // Hide password controls entirely for user mode (көрінбесін, жазылмайды)
             PbPassword.IsEnabled = false;
             PbPassword.Password = "";
             PbPassword.Visibility = Visibility.Collapsed;
             TbPasswordLabel.Visibility = Visibility.Collapsed;
-            TxtHelp.Text = "Қолданушы режимі таңдалды. Қолданушы аты енгізіңіз (құпия сөз талап етілмейді).";
+            TxtHelp.Text = "Қолданушы режимі таңдалды.";
         }
 
         private void BtnLogin_Click(object sender, RoutedEventArgs e)
@@ -67,14 +62,12 @@ namespace Rabota
 
             if (_adminModeSelected)
             {
-                // Admin mode: require correct admin credentials (demo)
                 if (string.IsNullOrEmpty(user) || string.IsNullOrEmpty(pass))
                 {
-                    MessageBox.Show("Админ ретінде кіру үшін логин мен құпия сөзді енгізіңіз.", "Кіру", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Админ режимде кіру үшін логин/пароль енгізіңіз.", "Кіру", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
-                // Demo admin check - replace with secure check in production
                 if (user.Equals("admin", System.StringComparison.OrdinalIgnoreCase) && pass == "admin123")
                 {
                     IsAdmin = true;
@@ -84,15 +77,14 @@ namespace Rabota
                     return;
                 }
 
-                MessageBox.Show("Кіру сәтсіз: логин немесе құпия сөз дұрыс емес.", "Кіру", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Кіру сәтсіз: логин немесе пароль дұрыс емес.", "Кіру", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
             else
             {
-                // User mode: accept any username (must not be empty)
                 if (string.IsNullOrEmpty(user))
                 {
-                    MessageBox.Show("Пайдаланушы аты енгізіңіз.", "Кіру", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Пайдаланушы аты енгізілмеген.", "Кіру", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 

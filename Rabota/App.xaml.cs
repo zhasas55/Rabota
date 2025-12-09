@@ -7,23 +7,16 @@ namespace Rabota
 {
     public partial class App : Application
     {
-        // При старте приложения — можно выполнить глобальную инициализацию
         private void Application_Startup(object sender, StartupEventArgs e)
         {
-            // Убедимся, что приложение закроется при закрытии главного окна
             this.ShutdownMode = ShutdownMode.OnMainWindowClose;
-
-            // Подписка на необработанные исключения в других потоках
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
         }
 
-        // При выходе — освободить ресурсы, если нужно
         private void Application_Exit(object sender, ExitEventArgs e)
         {
-            // Здесь можно добавить очистку/логирование при завершении
         }
 
-        // Обработчик необработанных исключений в UI-потоке
         private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
             try
@@ -36,13 +29,10 @@ namespace Rabota
                     MessageBox.Show("Детали ошибки сохранены в файл логов.", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
-            catch { /* игнорируем любые ошибки в обработчике */ }
-
-            // Предотвратить падение приложения (если хотите завершать приложение — поменяйте на false)
+            catch { }
             e.Handled = true;
         }
 
-        // Обработчик необработанных исключений в не-UI потоках
         private void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
             try
@@ -62,7 +52,7 @@ namespace Rabota
                 var file = Path.Combine(folder, $"error_{DateTime.Now:yyyyMMdd_HHmmss}.txt");
                 File.WriteAllText(file, ex.ToString());
             }
-            catch { /* не ломаем приложение из-за ошибки логирования */ }
+            catch { }
         }
     }
 }

@@ -38,6 +38,7 @@ namespace Rabota
         {
             InitializeComponent();
 
+
             // Initialize VM and DataContext first (keeps original behaviour intact)
             vm = new MainViewModel();
             DataContext = vm;
@@ -596,10 +597,14 @@ namespace Rabota
 
             var btnSave = new Button
             {
-                Content = "Сақтау",
-                Margin = new Thickness(0, 20, 0, 0),
-                Background = Brushes.LightGreen,
-                Padding = new Thickness(10)
+                Content = "САҚТАУ",
+                Width = 250,
+                Height = 60,
+                Margin = new Thickness(0, 30, 0, 0),
+                FontSize = 20,
+                Background = Brushes.SeaGreen,
+                Foreground = Brushes.White,
+                FontWeight = FontWeights.Normal
             };
 
             btnSave.Click += (s, e) =>
@@ -659,10 +664,17 @@ namespace Rabota
 
                     if (SaveChangesWithHandling())
                     {
-                        if (isNew) vm.Songs.Add(song);
-                        else vm.ReloadSongs();
+                        if (isNew)
+                        {
+                            vm.Songs.Add(song);
+                            MessageBox.Show("Ән сәтті сақталды.", "", MessageBoxButton.OK, MessageBoxImage.Information);
+                        }
+                        else
+                        {
+                            vm.ReloadSongs();
+                            MessageBox.Show("Өзгерістер сақталды.", "Сәтті", MessageBoxButton.OK, MessageBoxImage.Information);
+                        }
 
-                        MessageBox.Show("Өзгерістер сәтті сақталды!", "OK", MessageBoxButton.OK, MessageBoxImage.Information);
                         win.DialogResult = true;
                         win.Close();
                     }
@@ -681,7 +693,7 @@ namespace Rabota
 
         private bool ShowArtistEditorWindow(Artist artist, bool isNew)
         {
-            var win = new Window { Title = isNew ? "Жаңа орындаушы қосу" : "Орындаушыны өзгерту", Width = 460, Height = 480, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = this };
+            var win = new Window { Title = isNew ? "Жаңа орындаушы қосу" : "Орындаушыны өзгерту", Width = 460, Height = 650, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = this };
             var stack = new StackPanel { Margin = new Thickness(25) };
             var tbName = new TextBox { Margin = new Thickness(0, 8, 0, 8), Text = artist.Name };
             var tbCountry = new TextBox { Margin = new Thickness(0, 8, 0, 8), Text = artist.Country };
@@ -695,7 +707,7 @@ namespace Rabota
             stack.Children.Add(new TextBlock { Text = "Елі*:" }); stack.Children.Add(tbCountry);
             stack.Children.Add(new TextBlock { Text = "Туған күні" }); stack.Children.Add(dpBirth);
             stack.Children.Add(new TextBlock { Text = "Дебют жасаған жылы*:" }); stack.Children.Add(tbDebut);
-            stack.Children.Add(new TextBlock { Text = "Жазылушылар саны:" }); stack.Children.Add(tbFollowers);
+            stack.Children.Add(new TextBlock { Text = "Жазылушылар саны*:" }); stack.Children.Add(tbFollowers);
             stack.Children.Add(new TextBlock { Text = "Соңғы айдағы тыңдаушылар саны*:" }); stack.Children.Add(tbMonthly);
 
             var btn = new Button { Content = "САҚТАУ", Width = 250, Height = 60, Margin = new Thickness(0, 30, 0, 0), FontSize = 20, Background = Brushes.DarkBlue, Foreground = Brushes.White };
@@ -754,7 +766,7 @@ namespace Rabota
 
         private bool ShowAlbumEditorWindow(Album album, bool isNew)
         {
-            var win = new Window { Title = isNew ? "Жаңа альбом қосу" : "Альбомды өзгерту", Width = 460, Height = 500, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = this };
+            var win = new Window { Title = isNew ? "Жаңа альбом қосу" : "Альбомды өзгерту", Width = 460, Height = 650, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = this };
             var stack = new StackPanel { Margin = new Thickness(25) };
             var tbTitle = new TextBox { Margin = new Thickness(0, 8, 0, 8), Text = album.Title };
             var cbArtist = new ComboBox { ItemsSource = vm.Artists, DisplayMemberPath = "Name", Margin = new Thickness(0, 8, 0, 8) };

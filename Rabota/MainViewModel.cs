@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows.Data;
-using System.Data.Entity; // Для Include/AsNoTracking в EF6
+using System.Data.Entity;
 using System.Collections.Generic;
 
 namespace Rabota
@@ -15,14 +15,12 @@ namespace Rabota
         private ObservableCollection<Album> _albums;
         private ObservableCollection<User> _users;
 
-        // --- NEW: ICollectionView для каждого списка (сорттау үшін) ---
         public ICollectionView SongsView { get; private set; }
         public ICollectionView ArtistsView { get; private set; }
         public ICollectionView AlbumsView { get; private set; }
         public ICollectionView UsersView { get; private set; }
 
-        // --- NEW: Sort state for Songs (defaults per your request) ---
-        private string _songsSortProperty = nameof(Song.Tyndalymdar_sany); // default: тыңдалымдар саны
+        private string _songsSortProperty = nameof(Song.Tyndalymdar_sany);
         public string SongsSortProperty
         {
             get => _songsSortProperty;
@@ -34,7 +32,7 @@ namespace Rabota
                 ApplySongsSorting();
             }
         }
-        private ListSortDirection _songsSortDirection = ListSortDirection.Descending; // default: көптен азға
+        private ListSortDirection _songsSortDirection = ListSortDirection.Descending;
         public ListSortDirection SongsSortDirection
         {
             get => _songsSortDirection;
@@ -47,8 +45,7 @@ namespace Rabota
             }
         }
 
-        // --- NEW: Sort state for Artists ---
-        private string _artistsSortProperty = nameof(Artist.Name); // default: аты бойынша
+        private string _artistsSortProperty = nameof(Artist.Name);
         public string ArtistsSortProperty
         {
             get => _artistsSortProperty;
@@ -60,7 +57,7 @@ namespace Rabota
                 ApplyArtistsSorting();
             }
         }
-        private ListSortDirection _artistsSortDirection = ListSortDirection.Ascending; // default: A..Z
+        private ListSortDirection _artistsSortDirection = ListSortDirection.Ascending;
         public ListSortDirection ArtistsSortDirection
         {
             get => _artistsSortDirection;
@@ -73,8 +70,7 @@ namespace Rabota
             }
         }
 
-        // --- NEW: Sort state for Albums ---
-        private string _albumsSortProperty = nameof(Album.Title); // default: атауы (алфавит)
+        private string _albumsSortProperty = nameof(Album.Title);
         public string AlbumsSortProperty
         {
             get => _albumsSortProperty;
@@ -86,7 +82,7 @@ namespace Rabota
                 ApplyAlbumsSorting();
             }
         }
-        private ListSortDirection _albumsSortDirection = ListSortDirection.Ascending; // default: A..Z
+        private ListSortDirection _albumsSortDirection = ListSortDirection.Ascending;
         public ListSortDirection AlbumsSortDirection
         {
             get => _albumsSortDirection;
@@ -99,8 +95,7 @@ namespace Rabota
             }
         }
 
-        // --- NEW: Sort state for Users ---
-        private string _usersSortProperty = nameof(User.Name); // default: аты бойынша
+        private string _usersSortProperty = nameof(User.Name);
         public string UsersSortProperty
         {
             get => _usersSortProperty;
@@ -125,7 +120,6 @@ namespace Rabota
             }
         }
 
-        // Existing collections properties — keep previous behavior but create/update views on set
         public ObservableCollection<Song> Songs
         {
             get => _songs;
@@ -176,7 +170,6 @@ namespace Rabota
 
         public MainViewModel()
         {
-            // Первичная загрузка (сохраняем прежнюю логику)
             ReloadAll();
         }
 
@@ -192,7 +185,6 @@ namespace Rabota
         {
             using (var db = new SQL())
             {
-                // Eager load Artist и Album, не трекать объекты (AsNoTracking) — безопасно для UI
                 var list = db.Songs
                              .Include(s => s.Artist)
                              .Include(s => s.Album)
@@ -237,12 +229,10 @@ namespace Rabota
             }
         }
 
-        // --- NEW: Create / refresh views and apply sorting ---
         private void CreateOrRefreshSongsView()
         {
             if (Songs == null) { SongsView = null; OnPropertyChanged(nameof(SongsView)); return; }
             SongsView = CollectionViewSource.GetDefaultView(Songs);
-            // No filter per your request; only sorting
             ApplySongsSorting();
             OnPropertyChanged(nameof(SongsView));
         }
@@ -271,19 +261,12 @@ namespace Rabota
             OnPropertyChanged(nameof(UsersView));
         }
 
-        // --- NEW: Apply sorting logic per list ---
         private void ApplySongsSorting()
         {
             if (SongsView == null) return;
             using (SongsView.DeferRefresh())
             {
                 SongsView.SortDescriptions.Clear();
-
-                // Allowed sorts for songs:
-                // 1) Tyndalymdar_sany (plays count)
-                // 2) Duration
-                // 3) Title
-                // Default map property names to actual properties
                 switch (SongsSortProperty)
                 {
                     case nameof(Song.Tyndalymdar_sany):
@@ -306,13 +289,6 @@ namespace Rabota
             using (ArtistsView.DeferRefresh())
             {
                 ArtistsView.SortDescriptions.Clear();
-
-                // Allowed sorts for artists:
-                // 1) Name
-                // 2) BirthDate
-                // 3) Debuted
-                // 4) Followers
-                // 5) Songy_aida_tyndagandar_sany
                 switch (ArtistsSortProperty)
                 {
                     case nameof(Artist.BirthDate):
@@ -341,12 +317,6 @@ namespace Rabota
             using (AlbumsView.DeferRefresh())
             {
                 AlbumsView.SortDescriptions.Clear();
-
-                // Allowed sorts for albums:
-                // 1) Title (alphabet)
-                // 2) Released (date)
-                // 3) totalTracks
-                // 4) Pikirler_sany
                 switch (AlbumsSortProperty)
                 {
                     case nameof(Album.Released):
@@ -372,14 +342,10 @@ namespace Rabota
             using (UsersView.DeferRefresh())
             {
                 UsersView.SortDescriptions.Clear();
-
-                // Allowed sorts for users: by Name (alphabet). User requested only name.
                 UsersView.SortDescriptions.Add(new SortDescription(nameof(User.Name), UsersSortDirection));
             }
         }
 
-        // --- NEW: Toggle sort helper (keeps previous collections intact) ---
-        // Toggle direction if same property, otherwise set new property with default direction
         public void ToggleSortForSongs(string property)
         {
             if (string.IsNullOrWhiteSpace(property)) return;
@@ -388,7 +354,6 @@ namespace Rabota
             else
             {
                 SongsSortProperty = property;
-                // sensible defaults: plays -> Desc, others -> Asc (per earlier discussion)
                 SongsSortDirection = (property == nameof(Song.Tyndalymdar_sany)) ? ListSortDirection.Descending : ListSortDirection.Ascending;
             }
         }
@@ -429,7 +394,6 @@ namespace Rabota
             }
         }
 
-        // --- Keep previous Delete helper if needed (optional) ---
         public bool DeleteSong(Song song)
         {
             if (song == null) return false;
@@ -450,7 +414,6 @@ namespace Rabota
             }
         }
 
-        // INotifyPropertyChanged
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged(string propName) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
